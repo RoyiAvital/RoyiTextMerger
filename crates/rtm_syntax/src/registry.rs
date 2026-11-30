@@ -310,7 +310,7 @@ pub static LANGUAGES: [Lang; 26] = [
         ..lang("lua", "Lua", Grammar::Lua)
     },
     Lang {
-        extensions: &["md", "markdown", "mdown", "mkd", "mkdn", "mdx"],
+        extensions: &["md", "markdown", "mdown", "mkd", "mkdn", "mdx", "qmd"],
         aliases: &["md"],
         block_comment: Some(("<!--", "-->")),
         auto_close: &[('(', ')'), ('[', ']'), ('{', '}'), ('`', '`')],

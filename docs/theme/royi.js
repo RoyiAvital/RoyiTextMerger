@@ -11,6 +11,29 @@ if (favicon) {
 	document.documentElement.style.setProperty("--logo", `url("${favicon.href}")`);
 }
 
+// A click on a Mermaid diagram shows it enlarged to the window; a click or
+// Esc closes it.
+document.addEventListener("click", event => {
+	const diagram = event.target.closest?.(".mermaid svg");
+	if (!diagram) return;
+	const dialog = document.createElement("dialog");
+	dialog.className = "mermaid-zoom";
+	dialog.setAttribute("aria-label", "Enlarged diagram");
+	const copy = diagram.cloneNode(true);
+	for (const name of ["style", "width", "height"]) copy.removeAttribute(name);
+	dialog.append(copy);
+	dialog.addEventListener("click", () => dialog.close());
+	// mdBook's search prevents Esc's default, which would close the dialog.
+	dialog.addEventListener("keydown", event => {
+		if (event.key !== "Escape") return;
+		event.stopPropagation();
+		dialog.close();
+	});
+	dialog.addEventListener("close", () => dialog.remove());
+	document.body.append(dialog);
+	dialog.showModal();
+});
+
 window.addEventListener("DOMContentLoaded", () => {
 	const desktop = window.matchMedia("(min-width: 76.25em)");
 	const sidebarToggle = document.getElementById("mdbook-sidebar-toggle-anchor");

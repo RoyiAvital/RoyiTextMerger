@@ -325,6 +325,37 @@ pub fn word_right(s: &Snapshot, pos: u64) -> u64 {
     p
 }
 
+/// End of `Ctrl+Delete` from `pos`, as VS Code's `deleteWordRight`: two or
+/// more spaces delete only the spaces; a line end, the line break and the
+/// next line's indentation; otherwise up to the end of the next word.
+pub(crate) fn delete_word_right_end(s: &Snapshot, pos: u64) -> u64 {
+    let b = &mut Bytes::new(s);
+    let Some(first) = class_at(b, pos) else {
+        return s.len();
+    };
+    let mut p = pos;
+    if first == Class::Break {
+        p = next_in(b, pos).unwrap_or(s.len());
+    }
+    let limit = p + MOTION_SCAN_LIMIT;
+    let mut spaces = 0;
+    while p < limit && class_at(b, p) == Some(Class::Space) {
+        p = next_in(b, p).unwrap_or(s.len());
+        spaces += 1;
+    }
+    if first == Class::Break || spaces >= 2 {
+        return p;
+    }
+    let kind = match class_at(b, p) {
+        None | Some(Class::Break) => return p,
+        Some(kind) => kind,
+    };
+    while p < limit && class_at(b, p) == Some(kind) {
+        p = next_in(b, p).unwrap_or(s.len());
+    }
+    p
+}
+
 /// `Ctrl+Left`: start of the previous word; a line start moves before the line break.
 pub fn word_left(s: &Snapshot, pos: u64) -> u64 {
     let b = &mut Bytes::new(s);
@@ -348,6 +379,24 @@ pub fn word_left(s: &Snapshot, pos: u64) -> u64 {
         p = prev_in(b, p).unwrap_or(0);
     }
     p
+}
+
+/// Start of `Ctrl+Backspace` from `pos`, as VS Code's `deleteWordLeft`: two
+/// or more spaces before it delete only the spaces; otherwise [`word_left`].
+pub(crate) fn delete_word_left_start(s: &Snapshot, pos: u64) -> u64 {
+    let b = &mut Bytes::new(s);
+    let pos = pos.min(s.len());
+    let limit = pos.saturating_sub(MOTION_SCAN_LIMIT);
+    let mut p = pos;
+    let mut spaces = 0;
+    while p > limit && class_before(b, p) == Some(Class::Space) {
+        p = prev_in(b, p).unwrap_or(0);
+        spaces += 1;
+    }
+    if spaces >= 2 {
+        return p;
+    }
+    word_left(s, pos)
 }
 
 /// Run of same-class characters around `pos` (double-click selection),

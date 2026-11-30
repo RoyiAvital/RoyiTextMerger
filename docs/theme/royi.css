@@ -719,6 +719,35 @@ body {
     width: 1.5rem;
 }
 
+/* Mermaid diagrams enlarge to the window on a click (royi.js). */
+.mermaid svg {
+    cursor: zoom-in;
+}
+
+.mermaid-zoom {
+    background: var(--rfm-bg);
+    border: 1px solid var(--rfm-border);
+    border-radius: 6px;
+    box-sizing: border-box;
+    cursor: zoom-out;
+    height: 96vh;
+    max-height: none;
+    max-width: none;
+    overflow: hidden;
+    padding: 1rem;
+    width: 96vw;
+}
+
+.mermaid-zoom::backdrop {
+    background: rgb(0 0 0 / 60%);
+}
+
+.mermaid-zoom svg {
+    display: block;
+    height: 100%;
+    width: 100%;
+}
+
 @media print {
     .chapter-footer,
     .sidebar-overlay {

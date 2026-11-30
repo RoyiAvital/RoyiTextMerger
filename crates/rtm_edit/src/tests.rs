@@ -251,6 +251,52 @@ fn deletions() {
     assert_eq!(run("ab|c|d", backspace), "a|d");
 }
 
+/// `Ctrl+Delete` as VS Code's `deleteWordRight`.
+#[test]
+fn delete_word_right_follows_vs_code() {
+    for (before, after) in [
+        ("|foo bar", "| bar"),
+        ("fo|o.bar", "fo|.bar"),
+        ("foo| bar", "foo|"),
+        ("foo| .bar", "foo|bar"),
+        ("|(foo)", "|foo)"),
+        // Two or more spaces: only the spaces.
+        ("foo|   bar", "foo|bar"),
+        ("someVar|       = someVal;", "someVar|= someVal;"),
+        ("foo|  \nbar", "foo|\nbar"),
+        // A line end: the line break and the next line's indentation.
+        ("foo|\n    bar", "foo|bar"),
+        ("foo|\r\n\tbar", "foo|bar"),
+        ("foo|\n   \nbar", "foo|\nbar"),
+        ("foo|\n\nbar", "foo|\nbar"),
+        ("foo|\n", "foo|"),
+        ("foo|", "foo|"),
+    ] {
+        assert_eq!(run(before, delete_word_right), after, "{before:?}");
+    }
+}
+
+/// `Ctrl+Backspace` as VS Code's `deleteWordLeft`.
+#[test]
+fn delete_word_left_follows_vs_code() {
+    for (before, after) in [
+        ("foo bar|", "foo |"),
+        ("foo ba|r", "foo |r"),
+        ("foo |", "|"),
+        ("foo.|bar", "foo|bar"),
+        // Two or more spaces: only the spaces.
+        ("foo   |bar", "foo|bar"),
+        ("someVar =       |someVal;", "someVar =|someVal;"),
+        ("a\n    |", "a\n|"),
+        // A line start: the line break.
+        ("foo\n|bar", "foo|bar"),
+        ("foo\r\n|bar", "foo|bar"),
+        ("|foo", "|foo"),
+    ] {
+        assert_eq!(run(before, delete_word_left), after, "{before:?}");
+    }
+}
+
 #[test]
 fn tab_indent_and_outdent() {
     let opts = lf();

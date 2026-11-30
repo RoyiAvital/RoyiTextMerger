@@ -4,5 +4,9 @@
 [target.x86_64-pc-windows-gnu]
 rustflags = ["-C", "link-self-contained=yes", "-C", "target-cpu=x86-64-v3"]
 
+# C code (tree-sitter, built by the `cc` crate) stays at plain x86-64: with
+# `-march=x86-64-v3` MinGW GCC's AVX code crashes unless built with
+# `-Wa,-muse-unaligned-vector-move`, and then full highlights were 2-8% slower.
+
 [alias]
 xtask = "run -p xtask --release --"

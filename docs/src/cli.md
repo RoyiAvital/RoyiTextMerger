@@ -69,8 +69,8 @@ JSON (`.ipynb` is not detected as JSON), the fourth measures startup.
 | `yaml`       | YAML           | `yml`                               |
 
 The same names (and file extensions) select the language of Markdown code
-fences.
+fences, also in braces as in Quarto chunks (`{python}`).
 
 Windows Batch files are detected by their `.bat` or `.cmd` extension; INI
 files by `.ini`, `.cfg` or `.inf`, and the names `.editorconfig`, `.gitconfig`
-and `.gitmodules`.
+and `.gitmodules`. Quarto documents (`.qmd`) are Markdown.

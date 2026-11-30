@@ -215,6 +215,20 @@ fn windows_batch_markdown_fences() {
     }
 }
 
+/// Quarto documents are Markdown; their chunks name the language in braces.
+#[test]
+fn quarto_documents_are_markdown() {
+    let d = |name: &str| detect(Path::new(name), b"").map(|l| l.id);
+    assert_eq!(d("report.qmd"), Some("markdown"));
+    assert_eq!(d("REPORT.QMD"), Some("markdown"));
+    let doc = "---\ntitle: Demo\n---\n\n# Results\n\n```{python}\n#| echo: false\ndef f(x):\n    return x\n```\n\n```{python echo=false}\ndef g(y):\n    return y\n```\n";
+    let s = spans("markdown", doc);
+    assert!(s.iter().any(|(t, _)| t == "title"), "front matter: {s:?}");
+    assert!(has(&s, "f", Style::Function), "{s:?}");
+    assert!(has(&s, "g", Style::Function), "chunk options: {s:?}");
+    assert!(has(&s, "#| echo: false", Style::Comment), "{s:?}");
+}
+
 #[test]
 fn windows_batch_incremental_parse_matches_fresh() {
     use rtm_text::{Edit, Transaction};

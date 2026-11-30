@@ -7,6 +7,11 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- Quarto documents (`.qmd`) open as Markdown, and their chunks (`{python}`,
+  `{python echo=false}`) are highlighted as their language.
+
 ### Fixed
 
 - The overview ruler marks the changes on the scroll slider's scale (as VS
@@ -16,6 +21,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - The divider's copy arrows stay on a change scrolled past its first row:
   they move to its first visible row, so a change taller than the view can
   be copied with a click from anywhere inside it.
+- `Ctrl+Delete` deletes as in VS Code: two or more spaces after the caret
+  delete only the spaces (the next word or symbol, such as `=`, went with
+  them), and at a line end it deletes the line break with the next line's
+  indentation (it deleted only the line break).
+- `Ctrl+Backspace` deletes as in VS Code: two or more spaces before the caret
+  delete only the spaces (the word before them went with them).
+
+### Documentation
+
+- A click on a diagram of the book shows it enlarged to the window; a click
+  or Esc closes it.
+- The Command Line page says that Quarto documents are Markdown.
 
 ## [0.1.2] - 2026-11-15
 

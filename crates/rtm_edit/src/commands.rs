@@ -8,7 +8,8 @@ use rtm_text::{Bias, ChangeSet, Edit, EditError, LineEnding, Snapshot, Transacti
 
 use crate::columns::COLUMN_SCAN_LIMIT;
 use crate::motion::{
-    LineWalk, content_range, line_end, next_boundary, prev_boundary, word_left, word_right,
+    LineWalk, content_range, delete_word_left_start, delete_word_right_end, line_end,
+    next_boundary, prev_boundary,
 };
 use crate::selection::{Selection, Selections};
 
@@ -235,7 +236,7 @@ pub fn delete_word_left(s: &Snapshot, sels: &Selections) -> Option<Command> {
         .iter()
         .map(|sel| {
             if sel.is_empty() {
-                word_left(s, sel.head)..sel.head
+                delete_word_left_start(s, sel.head)..sel.head
             } else {
                 sel.range()
             }
@@ -250,7 +251,7 @@ pub fn delete_word_right(s: &Snapshot, sels: &Selections) -> Option<Command> {
         .iter()
         .map(|sel| {
             if sel.is_empty() {
-                sel.head..word_right(s, sel.head)
+                sel.head..delete_word_right_end(s, sel.head)
             } else {
                 sel.range()
             }
