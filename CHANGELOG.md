@@ -7,6 +7,18 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+## [0.1.4] - 2026-12-31
+
+### Added
+
+- LaTeX highlighting in either pane for `.tex`, `.latex`, `.ltx`, `.sty`
+  and `.cls` files, Markdown code fences and Quarto chunks, including raw
+  `{=latex}` blocks.
+
+### Documentation
+
+- Documented LaTeX file detection, `--syntax latex` and code block labels.
+
 ## [0.1.3] - 2026-11-30
 
 ### Added

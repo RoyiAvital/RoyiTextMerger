@@ -64,6 +64,7 @@ pub fn highlights_source(grammar: Grammar) -> &'static str {
         Grammar::Matlab => q!("matlab"),
         Grammar::Julia => q!("julia"),
         Grammar::Ini => q!("ini"),
+        Grammar::Latex => q!("latex"),
     }
 }
 
@@ -98,7 +99,11 @@ pub fn tags_source(grammar: Grammar) -> Option<&'static str> {
         Grammar::Matlab => q!("matlab"),
         Grammar::Julia => q!("julia"),
         Grammar::Ini => q!("ini"),
-        Grammar::MarkdownInline | Grammar::Html | Grammar::Xml | Grammar::Batch => None,
+        Grammar::MarkdownInline
+        | Grammar::Html
+        | Grammar::Xml
+        | Grammar::Batch
+        | Grammar::Latex => None,
     }
 }
 

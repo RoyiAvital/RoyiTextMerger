@@ -3,6 +3,7 @@
 ## Features
 
 - [x] Add support for `qmd` (Quarto MarkDown) files with _syntax highlighting_.
+- [x] Add LaTeX syntax highlighting for files and Markdown / Quarto code blocks.
 
 ## Changes
 

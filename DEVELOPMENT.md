@@ -32,6 +32,9 @@
 
  - Syntax Highlighting  
    Efficient Tree Sitter based Syntax Highlighting engine.
+   Both panes use the same grammar registry for files and Markdown / Quarto
+   fences. The [LaTeX query](crates/rtm_syntax/queries/latex/highlights.scm)
+   is handwritten; `cargo xtask syntax-queries` leaves it intact.
  - _Command Center_ / _Command Palette_ Driven  
    Access all commands by <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>P</kbd>.  
    Access last 3 commands and favorites commands by <kbd>Ctrl</kbd>+<kbd>P</kbd>.  

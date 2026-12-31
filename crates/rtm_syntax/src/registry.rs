@@ -32,10 +32,11 @@ pub enum Grammar {
     Matlab,
     Julia,
     Ini,
+    Latex,
 }
 
 impl Grammar {
-    pub const ALL: [Grammar; 26] = [
+    pub const ALL: [Grammar; 27] = [
         Grammar::Rust,
         Grammar::C,
         Grammar::Cpp,
@@ -62,6 +63,7 @@ impl Grammar {
         Grammar::Matlab,
         Grammar::Julia,
         Grammar::Ini,
+        Grammar::Latex,
     ];
 
     /// Directory of the trimmed queries under `queries/`.
@@ -93,6 +95,7 @@ impl Grammar {
             Grammar::Matlab => "matlab",
             Grammar::Julia => "julia",
             Grammar::Ini => "ini",
+            Grammar::Latex => "latex",
         }
     }
 
@@ -124,6 +127,7 @@ impl Grammar {
             Grammar::Matlab => tree_sitter_matlab::LANGUAGE.into(),
             Grammar::Julia => tree_sitter_julia::LANGUAGE.into(),
             Grammar::Ini => tree_sitter_ini::LANGUAGE.into(),
+            Grammar::Latex => tree_sitter_latex::LANGUAGE.into(),
         }
     }
 }
@@ -182,7 +186,7 @@ const fn lang(id: &'static str, name: &'static str, grammar: Grammar) -> Lang {
 }
 
 /// All languages, sorted by name.
-pub static LANGUAGES: [Lang; 26] = [
+pub static LANGUAGES: [Lang; 27] = [
     Lang {
         extensions: &["sh", "bash", "zsh", "ksh"],
         file_names: &[
@@ -301,6 +305,13 @@ pub static LANGUAGES: [Lang; 26] = [
         block_comment: Some(("#=", "=#")),
         auto_close: CLOSE_RUST,
         ..lang("julia", "Julia", Grammar::Julia)
+    },
+    Lang {
+        extensions: &["tex", "latex", "ltx", "sty", "cls"],
+        aliases: &["tex"],
+        line_comment: Some("%"),
+        auto_close: BRACKETS,
+        ..lang("latex", "LaTeX", Grammar::Latex)
     },
     Lang {
         extensions: &["lua"],
@@ -455,6 +466,10 @@ pub fn by_fence(info: &str) -> Option<&'static Lang> {
         .unwrap_or("");
     if word.is_empty() {
         return None;
+    }
+    // Markdown's language node omits the braces of Quarto's `{=latex}`.
+    if let Some(raw) = word.strip_prefix('=') {
+        return by_id(raw).filter(|l| l.grammar == Grammar::Latex);
     }
     by_id(word).or_else(|| {
         LANGUAGES

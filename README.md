@@ -36,12 +36,17 @@ Each pane edits and searches as [Royi Text Editor](https://github.com/RoyiAvital
 ## Usage
 
 ```text
-RoyiTextMerger.exe [--read-only | --diff-mode] <left> <right>
+RoyiTextMerger.exe [--read-only | --diff-mode] [--syntax <id>] <left> <right>
 ```
 
 By default both files are editable. `--read-only` makes the left file read
 only (as VS Code); `--diff-mode` makes both read only. Files can also be
 dropped onto a pane.
+
+Each pane detects LaTeX files (`.tex`, `.latex`, `.ltx`, `.sty`, `.cls`).
+Use `--syntax latex` or `--syntax tex` to highlight both files as LaTeX.
+Markdown and Quarto also highlight `latex` and `tex` fences, `{latex}` chunks
+and raw `{=latex}` blocks.
 
 The panes scroll together. A change takes the rows of its longer side; the
 other side shows hatched filler rows. The status line counts the changes and

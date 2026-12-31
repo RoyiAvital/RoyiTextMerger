@@ -134,7 +134,7 @@ fn detection() {
     assert_eq!(by_fence("py").map(|l| l.id), Some("python"));
     assert_eq!(by_fence("c++").map(|l| l.id), Some("cpp"));
     assert_eq!(by_fence("{.rust}").map(|l| l.id), Some("rust"));
-    assert_eq!(LANGUAGES.len(), 26);
+    assert_eq!(LANGUAGES.len(), 27);
     for pair in LANGUAGES.windows(2) {
         assert!(pair[0].name.to_lowercase() < pair[1].name.to_lowercase());
     }
@@ -212,6 +212,36 @@ fn windows_batch_markdown_fences() {
         let s = spans("markdown", &format!("```{id}\n@echo off\nREM note\n```\n"));
         assert!(has(&s, "@echo off", Style::Keyword), "{id}: {s:?}");
         assert!(has(&s, "REM note", Style::Comment), "{id}: {s:?}");
+    }
+}
+
+#[test]
+fn latex_files_and_code_blocks() {
+    for name in [
+        "paper.tex",
+        "PAPER.LATEX",
+        "part.ltx",
+        "layout.sty",
+        "book.cls",
+    ] {
+        assert_eq!(
+            detect(Path::new(name), b"").map(|l| l.id),
+            Some("latex"),
+            "{name}"
+        );
+    }
+    assert_eq!(by_id("TeX").map(|l| l.id), Some("latex"));
+    for info in [
+        "latex",
+        "tex",
+        "{.latex}",
+        "{latex echo=false}",
+        "{=latex}",
+        "{=TeX}",
+    ] {
+        let text = format!("# Notes\n\n```{info}\n\\section{{Demo}}\n```\n");
+        let s = spans("markdown", &text);
+        assert!(has(&s, "\\section", Style::Keyword), "{info}: {s:?}");
     }
 }
 
@@ -337,6 +367,18 @@ fn every_language_highlights() {
             "julia",
             "function f(x)\n  return 1 # c\nend\n",
             &[("function", Keyword), ("# c", Comment)],
+        ),
+        (
+            "latex",
+            "\\documentclass{article}\n\\begin{document}\n$\\alpha^2$ % note\n\\end{document}\n",
+            &[
+                ("\\documentclass", Keyword),
+                ("article", String),
+                ("document", Type),
+                ("\\alpha", Function),
+                ("^", Operator),
+                ("% note", Comment),
+            ],
         ),
         (
             "lua",

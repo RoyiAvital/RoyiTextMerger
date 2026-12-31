@@ -28,12 +28,14 @@ const JULIA: &str = include_str!("../queries/upstream/julia-highlights.scm");
 const MATLAB: &str = include_str!("../queries/upstream/matlab-highlights.scm");
 const MATLAB_TAGS: &str = include_str!("../queries/upstream/matlab-tags.scm");
 
-fn upstream(grammar: Grammar) -> Upstream {
-    let up = |origin, highlights, later_wins, tags| Upstream {
-        origin,
-        highlights,
-        later_wins,
-        tags,
+fn upstream(grammar: Grammar) -> Option<Upstream> {
+    let up = |origin, highlights, later_wins, tags| {
+        Some(Upstream {
+            origin,
+            highlights,
+            later_wins,
+            tags,
+        })
     };
     use tree_sitter_javascript as js;
     use tree_sitter_typescript as ts;
@@ -190,6 +192,7 @@ fn upstream(grammar: Grammar) -> Upstream {
             &[MATLAB_TAGS],
         ),
         Grammar::Julia => up("tree-sitter-julia", &[JULIA], true, &[]),
+        Grammar::Latex => None, // The grammar ships no queries.
         Grammar::Ini => up(
             "tree-sitter-ini",
             &[tree_sitter_ini::HIGHLIGHTS_QUERY],
@@ -226,7 +229,9 @@ const RENAMES: &[(Grammar, &str, &str)] = &[
 pub fn generate() -> Result<Vec<(String, String)>, String> {
     let mut files = Vec::new();
     for grammar in Grammar::ALL {
-        let up = upstream(grammar);
+        let Some(up) = upstream(grammar) else {
+            continue;
+        };
         let dir = grammar.dir();
         let highlights = trim(grammar, up.highlights, up.later_wins, Keep::Highlights)?;
         files.push((

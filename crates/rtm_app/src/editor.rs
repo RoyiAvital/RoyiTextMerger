@@ -5000,6 +5000,25 @@ mod tests {
     }
 
     #[test]
+    fn latex_highlights_in_files_and_quarto() {
+        for (name, source) in [
+            ("paper.tex", "\\section{Results}\r\n"),
+            ("paper.qmd", "```{=latex}\r\n\\section{Results}\r\n```\r\n"),
+        ] {
+            let mut ctx = Ctx::headless(800, 600, 96);
+            let mut editor = editor_named(name, source.as_bytes());
+            wait_for_syntax(&mut editor, &mut ctx);
+            let keyword = editor.theme.syntax[rtm_syntax::Style::Keyword as usize];
+            assert_eq!(glyph_color(&mut editor, '\\'), keyword, "{name}");
+            editor.select_single(Selection::caret(source.find('\\').unwrap() as u64));
+            editor.event(key(VK_OEM_2, true, false), &mut ctx);
+            wait_for_syntax(&mut editor, &mut ctx);
+            let comment = editor.theme.syntax[rtm_syntax::Style::Comment as usize];
+            assert_eq!(glyph_color(&mut editor, '\\'), comment, "{name}");
+        }
+    }
+
+    #[test]
     fn windows_batch_files_highlight_and_can_be_selected_manually() {
         for name in [r"C:\scripts\build.bat", r"C:\scripts\setup.cmd"] {
             let mut ctx = Ctx::headless(800, 600, 96);
