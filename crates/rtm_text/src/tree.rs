@@ -10,19 +10,11 @@ use std::sync::Arc;
 use crate::change::Edit;
 
 // Small limits under test build deep trees from small inputs.
-#[cfg(not(test))]
 mod limits {
-    pub const MAX_CHILDREN: usize = 32;
-    pub const LEAF_MAX: usize = 8 * 1024;
-    pub const COALESCE_MAX: usize = 4 * 1024;
-    pub const MIN_LEAF: usize = 1024;
-}
-#[cfg(test)]
-mod limits {
-    pub const MAX_CHILDREN: usize = 4;
-    pub const LEAF_MAX: usize = 64;
-    pub const COALESCE_MAX: usize = 16;
-    pub const MIN_LEAF: usize = 4;
+    pub const MAX_CHILDREN: usize = if cfg!(test) { 4 } else { 32 };
+    pub const LEAF_MAX: usize = if cfg!(test) { 64 } else { 8 * 1024 };
+    pub const COALESCE_MAX: usize = if cfg!(test) { 16 } else { 4 * 1024 };
+    pub const MIN_LEAF: usize = if cfg!(test) { 4 } else { 1024 };
 }
 pub(crate) use limits::{COALESCE_MAX, LEAF_MAX, MAX_CHILDREN, MIN_LEAF};
 
